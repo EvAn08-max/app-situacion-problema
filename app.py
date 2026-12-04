@@ -15,115 +15,100 @@ if not st.runtime.exists():
 
 import logica
 
-st.set_page_config(page_title="Nombre de la app", layout="wide")
+st.set_page_config(page_title="G Estadistics", layout="wide")
 
 
 def inicio():
-    st.title("Nombre de la app")
-    st.markdown("*Una frase que diga para qué sirve la app.*")
+    st.title("G Estadistics")
+    st.markdown("*Analiza el comportamiento de compra por dispositivo, la recurrencia de recompradores y la conversión de visitas en la tienda de Google.*")
     st.divider()
 
-    # Las tres respuestas, una por columna
+    disp = logica.estadistica_dispositivos()
+    comp = logica.estadistica_tipos_compradores()
+    pag = logica.estadistica_pagina()
+
+    # Las tres secciones de análisis, una por columna
     columna_1, columna_2, columna_3 = st.columns(3)
     with columna_1:
-        st.caption("PREGUNTA 1")
-        st.subheader("Respuesta")
-        st.write("Una frase que explique la respuesta.")
+        st.caption("PREGUNTA 1 · DISPOSITIVOS")
+        st.subheader("Est. de dispositivos compradores")
+        st.write(disp["resumen"])
     with columna_2:
-        st.caption("PREGUNTA 2")
-        st.subheader("Respuesta")
-        st.write("Una frase que explique la respuesta.")
+        st.caption("PREGUNTA 2 · RECOMPRADORES")
+        st.subheader("Est. de tipos de compradores")
+        st.write(comp["resumen"])
     with columna_3:
-        st.caption("PREGUNTA 3")
-        st.subheader("Respuesta")
-        st.write("Una frase que explique la respuesta.")
+        st.caption("PREGUNTA 3 · CONVERSIÓN")
+        st.subheader("Est. de la página")
+        st.write(pag["resumen"])
 
     st.divider()
     st.caption(f"La app analiza las {len(logica.filas)} filas de {logica.ARCHIVO}.")
 
-    # Muestra cómo es una fila de la base de datos mientras trabajas; quítalo al terminar
-    st.write("Una fila de la base de datos:", logica.filas[0])
-
 
 def pregunta_1():
     st.caption("PREGUNTA 1")
-    st.title("¿Qué pregunta responde esta página?")
+    st.title("Est. de dispositivos compradores")
 
-    # La respuesta va en un recuadro, arriba de todo
+    disp = logica.estadistica_dispositivos()
+
     with st.container(border=True):
         st.caption("RESPUESTA")
-        st.header("La respuesta")
-        st.write("Una frase que explique la respuesta con sus números.")
+        st.header(disp["titulo"])
+        st.write(disp["resumen"])
 
-    # La gráfica que respalda la respuesta. Cambia las dos listas por las de logica.py:
-    # una con los nombres (por ejemplo, las aerolíneas) y otra con sus números.
-    # "Grupo" y "Valor" son los títulos de los ejes. sort=False deja las barras
-    # en el orden de las listas. Para una línea, usa st.line_chart con las mismas
-    # listas, sin sort.
-    st.subheader("Título de la gráfica")
-    nombres = ["A", "B", "C"]
-    valores = [10, 20, 15]
-    st.bar_chart({"Grupo": nombres, "Valor": valores}, x="Grupo", y="Valor", sort=False)
+    st.subheader("Compras por dispositivo")
+    st.bar_chart({"Grupo": disp["nombres"], "Valor": disp["valores"]}, x="Grupo", y="Valor", sort=False)
 
     st.subheader("Cómo se calculó")
     st.markdown("""
-1. El primer paso del proceso.
-2. El segundo paso.
-3. El último paso.
+1. Se recorren las filas de la base de datos con un ciclo `while` y se filtran aquellas donde `compro` es `"Si"`.
+2. Se acumula el total de compras por cada valor de `dispositivo` usando listas y condicionales.
+3. Se ordenan los dispositivos de mayor a menor y se calcula el porcentaje sobre el total de compras.
 """)
 
 
 def pregunta_2():
     st.caption("PREGUNTA 2")
-    st.title("¿Qué pregunta responde esta página?")
+    st.title("Est. de tipos de compradores")
+
+    comp = logica.estadistica_tipos_compradores()
 
     with st.container(border=True):
         st.caption("RESPUESTA")
-        st.header("La respuesta")
-        st.write("Una frase que explique la respuesta con sus números.")
+        st.header(comp["titulo"])
+        st.write(comp["resumen"])
 
-    # La gráfica que respalda la respuesta. Cambia las dos listas por las de logica.py:
-    # una con los nombres (por ejemplo, las aerolíneas) y otra con sus números.
-    # "Grupo" y "Valor" son los títulos de los ejes. sort=False deja las barras
-    # en el orden de las listas. Para una línea, usa st.line_chart con las mismas
-    # listas, sin sort.
-    st.subheader("Título de la gráfica")
-    nombres = ["A", "B", "C"]
-    valores = [10, 20, 15]
-    st.bar_chart({"Grupo": nombres, "Valor": valores}, x="Grupo", y="Valor", sort=False)
+    st.subheader("Compradores recurrentes vs. primera visita")
+    st.bar_chart({"Grupo": comp["nombres"], "Valor": comp["valores"]}, x="Grupo", y="Valor", sort=False)
 
     st.subheader("Cómo se calculó")
     st.markdown("""
-1. El primer paso del proceso.
-2. El segundo paso.
-3. El último paso.
+1. Se recorren los registros donde `compro` es `"Si"` con un ciclo `while`.
+2. Se clasifican las compras según si `visitante` es `"Recurrente"` o `numero_visita > 1`, frente a las de primera visita.
+3. Se comparan ambos totales y sus porcentajes dentro del total de compras.
 """)
 
 
 def pregunta_3():
     st.caption("PREGUNTA 3")
-    st.title("¿Qué pregunta responde esta página?")
+    st.title("Est. de la página")
+
+    pag = logica.estadistica_pagina()
 
     with st.container(border=True):
         st.caption("RESPUESTA")
-        st.header("La respuesta")
-        st.write("Una frase que explique la respuesta con sus números.")
+        st.header(pag["titulo"])
+        st.write(pag["resumen"])
 
-    # La gráfica que respalda la respuesta. Cambia las dos listas por las de logica.py:
-    # una con los nombres (por ejemplo, las aerolíneas) y otra con sus números.
-    # "Grupo" y "Valor" son los títulos de los ejes. sort=False deja las barras
-    # en el orden de las listas. Para una línea, usa st.line_chart con las mismas
-    # listas, sin sort.
-    st.subheader("Título de la gráfica")
-    nombres = ["A", "B", "C"]
-    valores = [10, 20, 15]
-    st.bar_chart({"Grupo": nombres, "Valor": valores}, x="Grupo", y="Valor", sort=False)
+    st.subheader("Visitas con compra vs. sin compra")
+    st.bar_chart({"Grupo": pag["nombres"], "Valor": pag["valores"]}, x="Grupo", y="Valor", sort=False)
 
     st.subheader("Cómo se calculó")
     st.markdown("""
-1. El primer paso del proceso.
-2. El segundo paso.
-3. El último paso.
+1. Se recorren todas las visitas registradas en el archivo CSV con un ciclo `while`.
+2. Se cuentan por separado las filas con `compro == "Si"` y las que tienen `compro == "No"`.
+3. Se obtienen los totales y porcentajes de conversión frente al total de visitas.
 """)
 
 
@@ -139,9 +124,9 @@ pagina = st.navigation([
 with st.sidebar:
     with st.container(border=True):
         st.caption("ESTA APP ES PARA")
-        st.markdown("**Nombre de la persona**")
-        st.write("Quién es y en qué situación está.")
+        st.markdown("**Gerente de la tienda de Google**")
+        st.write("Lidera la operación comercial de la tienda en línea y analiza el comportamiento de los visitantes.")
         st.caption("SU DECISIÓN")
-        st.write("Lo que necesita decidir.")
+        st.write("Definir en qué dispositivos enfocar la experiencia de compra, cómo retener recompradores y cómo mejorar la conversión de visitas.")
 
 pagina.run()
